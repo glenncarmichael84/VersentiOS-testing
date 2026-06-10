@@ -7,7 +7,7 @@ enum PreviewData {
         let schema = Schema([Car.self, Photo.self])
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         let container = try! ModelContainer(for: schema, configurations: [config])
-        let context = container.mainContext
+        let context = ModelContext(container)
 
         let samples: [(String, String, Int?, String)] = [
             ("Toyota", "Supra", 1998, "Surfers Paradise, QLD"),
@@ -29,6 +29,7 @@ enum PreviewData {
             car.capturedAt = Date().addingTimeInterval(Double(-index) * 86_400)
             context.insert(car)
         }
+        try? context.save()
         return container
     }()
 }
