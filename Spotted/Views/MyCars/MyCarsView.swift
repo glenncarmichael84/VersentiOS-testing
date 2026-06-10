@@ -100,11 +100,11 @@ struct MyCarsView: View {
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label("No cars yet", systemImage: "car.2")
-        } description: {
-            Text("Tap + to photograph your first spot.")
-        } actions: {
+        EmptyStateView(
+            symbol: "car.2",
+            title: "No cars yet",
+            message: "Tap + to photograph your first spot."
+        ) {
             Button {
                 showAdd = true
             } label: {

@@ -4,34 +4,54 @@ import Charts
 
 struct HomeView: View {
     @Query(sort: \Car.capturedAt, order: .reverse) private var cars: [Car]
-    @State private var showSettings = false
+    @State private var showAdd = false
 
     private var stats: HomeStats { HomeStats(cars: cars) }
 
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
 
+    private let heroGradient = LinearGradient(
+        colors: [
+            Color(red: 0.36, green: 0.82, blue: 1.00),
+            Color(red: 0.62, green: 0.52, blue: 1.00),
+            Color(red: 1.00, green: 0.48, blue: 0.86)
+        ],
+        startPoint: .leading, endPoint: .trailing
+    )
+
     var body: some View {
         NavigationStack {
-            ScrollView {
+            Group {
                 if cars.isEmpty {
-                    emptyState
+                    EmptyStateView(
+                        symbol: "chart.bar.xaxis",
+                        title: "No stats yet",
+                        message: "Spot a few cars and your collection stats will appear here."
+                    ) {
+                        Button {
+                            showAdd = true
+                        } label: {
+                            Label("Add a Car", systemImage: "camera")
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
                 } else {
-                    content
+                    ScrollView { content }
                 }
             }
-            .navigationTitle("Spotted")
+            .navigationTitle("My Stats")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showSettings = true
+                        showAdd = true
                     } label: {
-                        Image(systemName: "gearshape")
+                        Image(systemName: "plus")
                     }
-                    .accessibilityLabel("Settings")
+                    .accessibilityLabel("Add a car")
                 }
             }
-            .sheet(isPresented: $showSettings) {
-                SettingsView()
+            .fullScreenCover(isPresented: $showAdd) {
+                AddCarFlow()
             }
         }
     }
@@ -56,6 +76,8 @@ struct HomeView: View {
                 .foregroundStyle(.secondary)
             Text("\(stats.total)")
                 .font(.system(size: 56, weight: .bold, design: .rounded))
+                .foregroundStyle(heroGradient)
+                .shadow(color: Color(red: 0.5, green: 0.5, blue: 1.0).opacity(0.35), radius: 10)
                 .contentTransition(.numericText())
             Text("\(stats.thisMonth) this month")
                 .font(.subheadline)
@@ -118,15 +140,6 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
-    }
-
-    private var emptyState: some View {
-        ContentUnavailableView {
-            Label("No stats yet", systemImage: "chart.bar.xaxis")
-        } description: {
-            Text("Spot a few cars and your collection stats will appear here.")
-        }
-        .padding(.top, 80)
     }
 }
 

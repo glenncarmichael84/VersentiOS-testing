@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// The three-tab shell. Uses the native iOS tab bar, which renders with
-/// Liquid Glass automatically on iOS 26.
+/// The tab shell. Native iOS tab bar, which renders with Liquid Glass on iOS 26.
 struct RootView: View {
     var body: some View {
         TabView {
-            Tab("Home", systemImage: "chart.bar.xaxis") {
+            Tab("My Stats", systemImage: "chart.bar.xaxis") {
                 HomeView()
             }
             Tab("My Cars", systemImage: "car.2.fill") {
@@ -13,6 +12,9 @@ struct RootView: View {
             }
             Tab("Friends", systemImage: "person.2.fill") {
                 FriendsView()
+            }
+            Tab("Settings", systemImage: "gearshape") {
+                SettingsView()
             }
         }
     }
