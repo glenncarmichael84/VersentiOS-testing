@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Maps a manufacturer name to a logo asset name and a signature colour.
 /// Drop logo images named `logo-<slug>` (e.g. `logo-toyota`) into
@@ -20,7 +21,28 @@ enum BrandStyle {
 
     static func color(for make: String?) -> Color {
         guard let make, !make.isEmpty else { return .secondary }
-        return palette[slug(make)] ?? deterministicColor(for: make)
+        let base = palette[slug(make)] ?? deterministicColor(for: make)
+        return adaptive(base)
+    }
+
+    /// Keeps a brand colour legible in both appearances: lightens very dark
+    /// colours in dark mode, darkens near-white colours in light mode.
+    private static func adaptive(_ color: Color) -> Color {
+        let resolved = UIColor(color)
+        return Color(UIColor { traits in
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 1
+            guard resolved.getRed(&r, green: &g, blue: &b, alpha: &a) else { return resolved }
+            let luminance = 0.299 * r + 0.587 * g + 0.114 * b
+            if traits.userInterfaceStyle == .dark, luminance < 0.35 {
+                let f: CGFloat = 0.5
+                return UIColor(red: r + (1 - r) * f, green: g + (1 - g) * f, blue: b + (1 - b) * f, alpha: a)
+            }
+            if traits.userInterfaceStyle != .dark, luminance > 0.82 {
+                let f: CGFloat = 0.25
+                return UIColor(red: r * (1 - f), green: g * (1 - f), blue: b * (1 - f), alpha: a)
+            }
+            return resolved
+        })
     }
 
     private static func deterministicColor(for make: String) -> Color {
