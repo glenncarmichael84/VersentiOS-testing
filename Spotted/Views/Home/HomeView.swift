@@ -5,10 +5,18 @@ import Charts
 struct HomeView: View {
     @Query(sort: \Car.capturedAt, order: .reverse) private var cars: [Car]
     @State private var showAdd = false
+    @State private var section: DashboardSection = .stats
+
+    enum DashboardSection: String, CaseIterable, Identifiable {
+        case stats = "Stats"
+        case badges = "Badges"
+        var id: String { rawValue }
+    }
 
     private var stats: HomeStats { HomeStats(cars: cars) }
 
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+    private let badgeColumns = [GridItem(.adaptive(minimum: 104), spacing: 12)]
 
     private let heroGradient = LinearGradient(
         colors: [
@@ -36,7 +44,24 @@ struct HomeView: View {
                         .buttonStyle(.borderedProminent)
                     }
                 } else {
-                    ScrollView { content }
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            Picker("View", selection: $section) {
+                                ForEach(DashboardSection.allCases) { option in
+                                    Text(option.rawValue).tag(option)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+
+                            switch section {
+                            case .stats: statsContent
+                            case .badges: badgesContent
+                            }
+                        }
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+                        .padding(.bottom, 28)
+                    }
                 }
             }
             .navigationTitle("My Stats")
@@ -56,7 +81,9 @@ struct HomeView: View {
         }
     }
 
-    private var content: some View {
+    // MARK: Stats
+
+    private var statsContent: some View {
         VStack(spacing: 14) {
             heroCard
             grid
@@ -64,9 +91,6 @@ struct HomeView: View {
                 brandChart
             }
         }
-        .padding(.horizontal)
-        .padding(.top, 8)
-        .padding(.bottom, 28)
     }
 
     private var heroCard: some View {
@@ -140,6 +164,25 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
+    }
+
+    // MARK: Badges
+
+    private var badgesContent: some View {
+        let badges = BadgeEngine.badges(for: cars)
+        let earned = badges.filter(\.isEarned).count
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label("\(earned) of \(badges.count) earned", systemImage: "rosette")
+                    .font(.headline)
+                Spacer()
+            }
+            LazyVGrid(columns: badgeColumns, spacing: 12) {
+                ForEach(badges) { badge in
+                    BadgeTile(badge: badge)
+                }
+            }
+        }
     }
 }
 
